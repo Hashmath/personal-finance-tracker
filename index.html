@@ -1751,7 +1751,7 @@ function repSummary(ks) {
   const ti = inc.reduce((a, t) => a + t.amount, 0), te = exp.reduce((a, t) => a + t.amount, 0), saved = ti - te;
   const goal = SAVINGS_TARGET.min * ks.length;
   let h = kp([["Income", rf(ti), "pos"], ["Expenses", rf(te), "neg"], ["Saved", rf(saved), rcls(saved)], ["Saving rate", ti ? Math.round(saved / ti * 100) + "%" : "–"]]);
-  h += `<div class="note">Savings goal for ${ks.length} month${ks.length > 1 ? "s" : ""}: ${fmt(goal)} – ${fmt(SAVINGS_TARGET.max * ks.length)} · ${saved >= goal ? "reached ✓" : fmt(goal - saved) + " short"}</div>`;
+  h += `<div class="note">Savings goal for ${ks.length} month${ks.length > 1 ? "s" : ""}: ${fmt(goal)} – ${fmt(SAVINGS_TARGET.max * ks.length)} · ${saved >= goal ? "reached" : fmt(goal - saved) + " short"}</div>`;
   const group = (arr, key) => { const m = {}; arr.forEach(t => { const k = key(t) || "Other"; m[k] = (m[k] || 0) + t.amount; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
   h += `<h2>Income</h2>` + tbl(["Category", ">Amount", ">Share"], group(inc, t => t.cat).map(([c, a]) => tr([esc(c), num(a), { v: Math.round(a / (ti || 1) * 100) + "%", c: "r" }])), tr(["Total", num(ti), { v: "", c: "r" }], "tot"));
   const cats = group(exp, t => t.cat);
@@ -1876,22 +1876,110 @@ function repNetWorth() {
     `<h2>Net worth</h2>` + tbl(["", ">Amount"], [tr(["In my accounts", num(inAcc)]), tr(["+ Others owe me", num(owed)]), tr(["− I owe", num(-owe)])], tr(["Net worth", num(nw)], "tot"));
 }
 
-// ---- PDF and print ----
-function loadScript(src) { return new Promise((ok, bad) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s2 = document.createElement("script"); s2.src = src; s2.onload = ok; s2.onerror = bad; document.head.appendChild(s2); }); }
+// ===== PDF: built from the report's text and tables (not a screenshot), so nothing is ever cut off.
+// Tables flow onto new pages row by row, with their headings repeated on each page.
+const JSPDF_URL = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+const AUTOTABLE_URL = "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js";
+function loadScript(src) { return new Promise((ok, bad) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = bad; document.head.appendChild(el); }); }
+async function makePdf(paper, filename, accent, footText) {
+  await loadScript(JSPDF_URL); await loadScript(AUTOTABLE_URL);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const W = 210, H = 297, M = 14, BOTTOM = H - 16;
+  // The built-in PDF font has no "−", "✓", "→" or emoji, so swap them for plain equivalents.
+  const clean = t => String(t || "").replace(/\u2212/g, "-").replace(/\u2713/g, "Yes").replace(/\u2192/g, "->")
+    .replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s+/g, " ").trim();
+  const GREEN = [14, 138, 87], RED = [200, 50, 58], GREY = [110, 105, 128], INK = [27, 27, 36];
+  const tone = el => el && el.classList ? (el.classList.contains("pos") ? GREEN : el.classList.contains("neg") ? RED : null) : null;
+  let y = M;
+  const room = h => { if (y + h > BOTTOM) { doc.addPage(); y = M; } };
+
+  // Title block
+  const h1 = paper.querySelector(".rhead h1"), sub = paper.querySelector(".rsub"), brand = paper.querySelector(".rbrand");
+  doc.setFont("helvetica", "bold"); doc.setFontSize(17); doc.setTextColor(...INK);
+  doc.text(doc.splitTextToSize(clean(h1 && h1.textContent), 125), M, y + 6);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...GREY);
+  doc.text(clean(sub && sub.textContent), M, y + 13);
+  if (brand) {
+    const b = brand.querySelector("b"), rest = clean(brand.textContent.replace(b ? b.textContent : "", ""));
+    doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(...accent); doc.text(clean(b && b.textContent), W - M, y + 6, { align: "right" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...GREY); doc.text(rest, W - M, y + 11, { align: "right" });
+  }
+  doc.setDrawColor(...accent); doc.setLineWidth(0.9); doc.line(M, y + 17, W - M, y + 17);
+  y += 23;
+
+  for (const el of paper.children) {
+    if (el.classList.contains("rhead") || el.classList.contains("rfoot")) continue;
+    if (el.classList.contains("kp")) {                       // key figures as boxes, 4 per row
+      const items = [...el.children], per = 4, gap = 3, bw = (W - 2 * M - gap * (per - 1)) / per, bh = 15;
+      for (let i = 0; i < items.length; i += per) {
+        room(bh + 2);
+        items.slice(i, i + per).forEach((it, j) => {
+          const x = M + j * (bw + gap), lab = it.querySelector("span"), val = it.querySelector("b");
+          doc.setFillColor(247, 246, 251); doc.setDrawColor(226, 222, 236); doc.setLineWidth(0.2); doc.roundedRect(x, y, bw, bh, 1.5, 1.5, "FD");
+          doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(...GREY); doc.text(clean(lab && lab.textContent).toUpperCase(), x + 3, y + 5);
+          doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(...(tone(val) || INK)); doc.text(clean(val && val.textContent), x + 3, y + 11.5);
+        });
+        y += bh + 3;
+      }
+    } else if (el.tagName === "H2") {
+      room(14); y += 3;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11.5); doc.setTextColor(...accent); doc.text(clean(el.textContent), M, y + 4);
+      doc.setDrawColor(226, 222, 236); doc.setLineWidth(0.3); doc.line(M, y + 6, W - M, y + 6); y += 9;
+    } else if (el.classList.contains("tw") || el.tagName === "TABLE") {
+      const t = el.tagName === "TABLE" ? el : el.querySelector("table"); if (!t) continue;
+      const ths = [...t.querySelectorAll("thead th")];
+      const right = ths.map(th => th.classList.contains("r"));
+      const rowOf = r => [...r.children].map(td => clean(td.textContent));
+      const bodyRows = [...t.querySelectorAll("tbody tr")], footRows = [...t.querySelectorAll("tfoot tr")];
+      const colStyles = {}; right.forEach((r, i) => { if (r) colStyles[i] = { halign: "right" }; });
+      doc.autoTable({
+        startY: y, margin: { left: M, right: M, bottom: 18 }, theme: "plain",
+        head: [ths.map(th => clean(th.textContent))], body: bodyRows.map(rowOf), foot: footRows.map(rowOf), showFoot: "lastPage",
+        styles: { font: "helvetica", fontSize: 8.5, cellPadding: { top: 1.6, bottom: 1.6, left: 2, right: 2 }, textColor: INK, lineColor: [236, 233, 243], lineWidth: { bottom: 0.2 }, overflow: "linebreak" },
+        headStyles: { fillColor: [243, 240, 250], textColor: [74, 69, 96], fontStyle: "bold", fontSize: 7.5 },
+        footStyles: { fillColor: [247, 246, 251], textColor: INK, fontStyle: "bold" },
+        columnStyles: colStyles,
+        didParseCell: d => {
+          if (d.section === "head" && right[d.column.index]) d.cell.styles.halign = "right";
+          if (d.section === "foot" && right[d.column.index]) d.cell.styles.halign = "right";
+          if (d.section !== "body") return;
+          const tr = bodyRows[d.row.index], td = tr && tr.children[d.column.index];
+          const c = tone(td) || (td && td.querySelector && tone(td.querySelector(".pos,.neg")));
+          if (c) d.cell.styles.textColor = c;
+          if (tr && tr.classList.contains("sub")) { d.cell.styles.textColor = c || GREY; d.cell.styles.fontSize = 8; if (d.column.index === 0) d.cell.styles.cellPadding = { top: 1.4, bottom: 1.4, left: 7, right: 2 }; }
+          if (tr && tr.classList.contains("tot")) { d.cell.styles.fontStyle = "bold"; d.cell.styles.fillColor = [247, 246, 251]; }
+          if (td && td.querySelector && td.querySelector("b")) d.cell.styles.fontStyle = "bold";
+        }
+      });
+      y = doc.lastAutoTable.finalY + 4;
+    } else if (el.classList.contains("note") || el.tagName === "P" || el.tagName === "DIV") {
+      const txt = clean(el.textContent); if (!txt) continue;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...GREY);
+      const lines = doc.splitTextToSize(txt, W - 2 * M); room(lines.length * 3.6 + 2);
+      doc.text(lines, M, y + 3); y += lines.length * 3.6 + 3;
+    }
+  }
+  // Footer on every page: report note + page numbers
+  const n = doc.getNumberOfPages(), foot = clean(footText);
+  for (let i = 1; i <= n; i++) {
+    doc.setPage(i); doc.setDrawColor(226, 222, 236); doc.setLineWidth(0.2); doc.line(M, H - 12, W - M, H - 12);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...GREY);
+    doc.text(foot, M, H - 8); doc.text(`Page ${i} of ${n}`, W - M, H - 8, { align: "right" });
+  }
+  doc.save(filename.replace(/[\\/:*?"<>|]/g, "-"));
+}
+
 $("rPdf").addEventListener("click", async () => {
   const r = REPORTS.find(x => x.id === rType), ks = cyclesBetween($("rFrom").value, $("rTo").value);
   $("rMsg").textContent = "Preparing PDF…"; $("rPdf").disabled = true;
-  const paper = $("rPaper");
   try {
-    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js");
-    paper.classList.add("fixed");
-    const name = `${r.t}${r.account ? " - " + $("rAcc").value : ""} - ${r.range ? periodText(ks) : localISO().slice(0, 10)}`.replace(/[\\/:*?"<>|]/g, "-");
-    await html2pdf().set({ margin: [10, 8, 12, 8], filename: name + ".pdf", image: { type: "jpeg", quality: .96 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" }, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".kp", "h2"] } }).from(paper).save();
+    const name = `${r.t}${r.account ? " - " + $("rAcc").value : ""} - ${r.range ? periodText(ks) : localISO().slice(0, 10)}`;
+    const foot = ($("rPaper").querySelector(".rfoot span") || {}).textContent || "";
+    await makePdf($("rPaper"), name + ".pdf", [51, 33, 90], `Personal Finance Tracker · ${OWNER} · ${foot}`);
     $("rMsg").textContent = "Downloaded.";
-  } catch (e) { $("rMsg").textContent = "Couldn't create the PDF here. Use Print → Save as PDF instead."; }
-  finally { $("rPdf").disabled = false; paper.classList.remove("fixed"); }
+  } catch (e) { $("rMsg").textContent = "Couldn't create the PDF here. Use Print → Save as PDF instead."; console.error(e); }
+  finally { $("rPdf").disabled = false; }
 });
 $("rPrint").addEventListener("click", () => window.print());
 
