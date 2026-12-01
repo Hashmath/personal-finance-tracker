@@ -405,46 +405,82 @@
   .tapnote { font-size: 12px; color: var(--muted); padding: 0 16px 10px; display: flex; gap: 6px; align-items: center; }
 
   /* ================= Reports ================= */
-  .rpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 0 16px 14px; }
-  .rpick button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); cursor: pointer; color: var(--ink); font: 600 13.5px "Inter", Arial, sans-serif; }
-  .rpick button small { font-weight: 500; color: var(--muted); font-size: 11.5px; line-height: 1.3; }
-  .rpick button .ic { color: var(--accDark); width: 20px; height: 20px; }
-  .rpick button[aria-pressed="true"] { border-color: var(--accDark); background: color-mix(in srgb, var(--acc) 12%, var(--card)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 35%, transparent); }
+  .rpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; padding: 0 16px 16px; }
+  .rpick button { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 4px 12px; align-items: center; text-align: left; padding: 12px; border-radius: 16px;
+                  border: 1px solid var(--line); background: var(--card); cursor: pointer; color: var(--ink); font: 700 14px "Inter", Arial, sans-serif; transition: transform .15s, box-shadow .15s; }
+  .rpick button:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(30,20,60,.08); }
+  .rpick .ri { grid-row: span 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: var(--c); box-shadow: 0 4px 10px color-mix(in srgb, var(--c) 35%, transparent); }
+  .rpick .ri .ic { width: 20px; height: 20px; }
+  .rpick small { grid-column: 2; font-weight: 500; color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+  .rpick .when { position: absolute; top: 8px; right: 10px; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+  .rpick button[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, var(--card)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 40%, transparent); }
+  .rpick button[aria-pressed="true"] .when { color: var(--c); }
+  @media (max-width: 420px) { .rpick { grid-template-columns: 1fr 1fr; gap: 8px; } .rpick button { grid-template-columns: 1fr; padding: 12px 10px; } .rpick .ri { grid-row: auto; width: 34px; height: 34px; } .rpick small { grid-column: 1; } }
   .rform { padding-top: 0 !important; }
-  .rbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .rbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; padding: 10px; border-radius: 16px;
+          background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.06); }
   .rmsg { font-size: 13px; color: var(--muted); }
   .rwrap { margin-bottom: 18px; }
-  /* The report itself always looks like printed paper, whatever the theme */
-  .paper { width: auto; max-width: 794px; margin: 0 auto; background: #fff; color: #1b1b24; padding: 36px 40px; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.12);
-           font: 12.5px/1.45 "Inter", Arial, sans-serif; }
-  .paper h1 { font: 700 22px "Sora", Arial, sans-serif; margin: 0; }
-  .paper .rhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 3px solid #33215A; padding-bottom: 12px; margin-bottom: 16px; }
-  .paper .rsub { color: #6b6680; margin-top: 4px; }
-  .paper .rbrand { text-align: right; font-size: 11px; color: #6b6680; }
-  .paper .rbrand b { display: block; color: #33215A; font: 700 13px "Sora", Arial, sans-serif; }
-  .paper h2 { font: 700 14px "Sora", Arial, sans-serif; color: #33215A; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #e7e2f1; }
-  .paper .kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
-  .paper .tw { overflow-x: auto; }
-  @media (max-width: 600px) { .paper { padding: 22px 16px; } .paper .rhead { flex-direction: column; align-items: flex-start; } .paper .rbrand { text-align: left; } }
-  /* While a PDF is being made the report is laid out at A4 width */
-  .paper.fixed { width: 794px !important; max-width: none !important; padding: 36px 40px !important; }
-  .paper.fixed .kp { grid-template-columns: repeat(4, 1fr); }
-  .paper.fixed .rhead { flex-direction: row !important; align-items: flex-end !important; } .paper.fixed .rbrand { text-align: right !important; }
-  .paper.fixed .tw { overflow: visible; }
-  .paper .kp div { border: 1px solid #e7e2f1; border-radius: 8px; padding: 8px 10px; background: #faf9fd; }
-  .paper .kp span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: #6b6680; }
-  .paper .kp b { font: 700 15px "Sora", Arial, sans-serif; }
-  .paper table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-  .paper th, .paper td { padding: 5px 8px; border-bottom: 1px solid #eeeaf5; text-align: left; vertical-align: top; }
-  .paper th { background: #f3f0fa; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: #4a4560; }
+
+  /* The report: always light "paper", with a coloured banner */
+  .paper { width: auto; max-width: 820px; margin: 0 auto; background: #fff; color: #1b1b24; padding: 0 0 26px; border-radius: 18px; overflow: hidden;
+           box-shadow: 0 10px 34px rgba(30,20,60,.14); font: 13px/1.5 "Inter", Arial, sans-serif; }
+  .paper > *:not(.rhead) { margin-left: 32px; margin-right: 32px; }
+  .paper .rhead { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 26px 32px 24px; margin-bottom: 18px; color: #fff; position: relative; overflow: hidden;
+                  background: linear-gradient(120deg, #1A1030, #33215A 55%, #4b2f7d); }
+  .paper .rhead::after { content: ""; position: absolute; right: -40px; top: -60px; width: 220px; height: 220px; border-radius: 50%; border: 26px solid rgba(61,220,151,.18); }
+  .paper .rhead > * { position: relative; z-index: 1; }
+  .paper h1 { font: 800 24px "Sora", Arial, sans-serif; margin: 0; letter-spacing: .2px; }
+  .paper .rsub { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.14); color: #E4DEF3; font-size: 12px; font-weight: 600; }
+  .paper .rbrand { display: flex; align-items: center; gap: 10px; text-align: right; font-size: 11.5px; color: #C9C2DD; }
+  .paper .rbrand b { display: block; color: #fff; font: 700 13px "Sora", Arial, sans-serif; }
+  .paper .rlogo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, #3DDC97, #FFB547); color: #1A1030; flex: none; }
+  .paper .rlogo .ic { width: 22px; height: 22px; }
+  .paper h2 { display: flex; align-items: center; gap: 10px; font: 700 15px "Sora", Arial, sans-serif; color: #24173F; margin-top: 24px; margin-bottom: 10px; }
+  .paper h2::before { content: ""; width: 6px; height: 18px; border-radius: 3px; background: linear-gradient(180deg, #3DDC97, #33215A); }
+  .paper .kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .paper .kp div { position: relative; border-radius: 14px; padding: 12px 14px 12px 16px; background: #faf9fd; border: 1px solid #ece8f5; overflow: hidden; }
+  .paper .kp div::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #8b7fb0; }
+  .paper .kp div.k-pos::before { background: #12A36A; } .paper .kp div.k-neg::before { background: #E5484D; } .paper .kp div.k-n::before { background: #33215A; }
+  .paper .kp div.k-pos { background: #F1FBF6; } .paper .kp div.k-neg { background: #FFF5F5; }
+  .paper .kp span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .7px; color: #6b6680; font-weight: 600; }
+  .paper .kp b { display: block; margin-top: 3px; font: 800 20px "Sora", Arial, sans-serif; color: #1b1b24; }
+  .paper .tw { overflow-x: auto; border: 1px solid #ece8f5; border-radius: 14px; }
+  .paper table { width: 100%; border-collapse: collapse; }
+  .paper th, .paper td { padding: 8px 12px; text-align: left; vertical-align: middle; }
+  .paper th { background: #f3f0fa; font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; color: #4a4560; font-weight: 700; border-bottom: 1px solid #e4def0; }
+  .paper tbody tr:nth-child(even) td { background: #fcfbfe; }
+  .paper tbody td { border-bottom: 1px solid #f1eef7; }
   .paper td.r, .paper th.r { text-align: right; white-space: nowrap; }
-  .paper tr.tot td { font-weight: 700; background: #faf9fd; border-top: 2px solid #d8d2e6; }
-  .paper tr.sub td { color: #6b6680; font-size: 11.5px; }
-  .paper tr.sub td:first-child { padding-left: 22px; }
-  .paper .pos { color: #0e8a57; } .paper .neg { color: #c8323a; }
-  .paper .note { color: #6b6680; font-size: 11px; margin-top: 6px; }
-  .paper .rfoot { margin-top: 24px; padding-top: 8px; border-top: 1px solid #e7e2f1; font-size: 10.5px; color: #8a8599; display: flex; justify-content: space-between; }
+  .paper tr.tot td { font-weight: 800; background: #f3f0fa !important; color: #24173F; border-top: 2px solid #d8d2e6; }
+  .paper tr.sub td { color: #6b6680; font-size: 12px; background: #fff !important; }
+  .paper tr.sub td:first-child { padding-left: 34px; }
+  .paper .pos { color: #0e8a57; font-weight: 600; } .paper .neg { color: #c8323a; font-weight: 600; }
+  .paper .cdot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+  .paper .sbar { display: inline-block; width: 70px; height: 7px; border-radius: 4px; background: #eeeaf5; margin-right: 8px; vertical-align: 1px; overflow: hidden; }
+  .paper .sbar i { display: block; height: 100%; border-radius: 4px; }
+  .paper .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .paper .pill.ok { background: #DFF5EA; color: #0e8a57; } .paper .pill.no { background: #FDE6E6; color: #c8323a; } .paper .pill.mid { background: #EEF0F4; color: #5b6170; }
+  .paper .note { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: #f6f4fb; color: #5b5670; font-size: 11.5px; border-left: 3px solid #8b7fb0; }
+  .paper .rfoot { margin-top: 26px; padding-top: 12px; border-top: 1px dashed #e0dbea; font-size: 11px; color: #8a8599; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .paper tr, .paper .kp, .paper h2 { page-break-inside: avoid; break-inside: avoid; }
+  @media (max-width: 600px) {
+    .paper table { font-size: 11.5px; }
+    .paper th, .paper td { padding: 6px 6px; }
+    .paper th { font-size: 9.5px; letter-spacing: .2px; }
+    .paper .tw { -webkit-overflow-scrolling: touch; }
+  }
+  @media (max-width: 600px) {
+    .paper > *:not(.rhead) { margin-left: 14px; margin-right: 14px; }
+    .paper .rhead { flex-direction: column; align-items: flex-start; padding: 22px 16px 20px; }
+    .paper .rbrand { flex-direction: row-reverse; text-align: left; }
+    .paper h1 { font-size: 20px; }
+    .paper .kp b { font-size: 17px; }
+    .paper th, .paper td { padding: 7px 9px; }
+    .paper .sbar { width: 40px; }
+  }
+  .paper.fixed { width: 794px !important; max-width: none !important; }
+  .paper.fixed .tw { overflow: visible; }
   @media print {
     body * { visibility: hidden !important; }
     #rPaper, #rPaper * { visibility: visible !important; }
@@ -1693,18 +1729,18 @@ document.addEventListener("keydown", e => {
 
 /* ===== Reports ===== */
 const REPORTS = [
-  { id: "summary", ic: "file-chart-column", t: "Monthly summary", d: "Income, spending, saving, categories, budgets", range: true },
-  { id: "categories", ic: "chart-pie", t: "Spending by category", d: "Each category and sub-category, month by month", range: true },
-  { id: "ledger", ic: "list", t: "All transactions", d: "Every entry in the period, with totals", range: true },
-  { id: "budget", ic: "target", t: "Budget vs actual", d: "Budgets, spending and differences, plus bills", range: true },
-  { id: "statement", ic: "landmark", t: "Account statement", d: "One account: opening, entries, running balance", range: true, account: true },
-  { id: "savings", ic: "piggy-bank", t: "Savings report", d: "Saving each month, goal and running total", range: true },
-  { id: "loans", ic: "handshake", t: "Loans report", d: "Who owes what, with full history", range: false },
-  { id: "networth", ic: "wallet", t: "Net worth statement", d: "Accounts, loans and team money today", range: false }
+  { id: "summary", ic: "file-chart-column", c: "#6D4AE0", t: "Monthly summary", d: "Income, spending, saving, categories and budgets", range: true },
+  { id: "categories", ic: "chart-pie", c: "#F97316", t: "Spending by category", d: "Each category and sub-category, month by month", range: true },
+  { id: "ledger", ic: "list", c: "#0EA5E9", t: "All transactions", d: "Every entry in the period, with totals", range: true },
+  { id: "budget", ic: "target", c: "#E5484D", t: "Budget vs actual", d: "Budgets, spending, differences and bills", range: true },
+  { id: "statement", ic: "landmark", c: "#2E7CD6", t: "Account statement", d: "One account with a running balance", range: true, account: true },
+  { id: "savings", ic: "piggy-bank", c: "#12A36A", t: "Savings report", d: "Saving each month, goal and running total", range: true },
+  { id: "loans", ic: "handshake", c: "#E08A00", t: "Loans report", d: "Who owes what, with full history", range: false },
+  { id: "networth", ic: "wallet", c: "#33215A", t: "Net worth statement", d: "Accounts, loans and team money today", range: false }
 ];
 let rType = "summary";
 function initReports() {
-  $("rPick").innerHTML = REPORTS.map(r => `<button type="button" data-r="${r.id}" aria-pressed="${r.id === rType}">${icon(r.ic)}${r.t}<small>${r.d}</small></button>`).join("");
+  $("rPick").innerHTML = REPORTS.map(r => `<button type="button" data-r="${r.id}" style="--c:${r.c}" aria-pressed="${r.id === rType}"><span class="ri">${icon(r.ic)}</span><span>${r.t}</span><small>${r.d}</small><span class="when">${r.range ? "Period" : "Today"}</span></button>`).join("");
   const cycles = [...new Set([thisMonth(), ...DATA.txns.map(t => cyc(t.date)).filter(Boolean)])].sort().reverse();
   const kf = $("rFrom").value || thisMonth(), kt = $("rTo").value || thisMonth();
   $("rFrom").innerHTML = cycles.map(k => `<option value="${k}"${k === kf ? " selected" : ""}>${mShort(k)}</option>`).join("");
@@ -1722,7 +1758,10 @@ const rcls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
 const tbl = (head, rows, foot) => `<div class="tw"><table><thead><tr>${head.map(h => `<th${/^[>]/.test(h) ? ' class="r"' : ""}>${h.replace(/^>/, "")}</th>`).join("")}</tr></thead><tbody>${rows.join("") || `<tr><td colspan="${head.length}">Nothing in this period.</td></tr>`}</tbody>${foot ? `<tfoot>${foot}</tfoot>` : ""}</table></div>`;
 const tr = (cells, cls = "") => `<tr class="${cls}">${cells.map(c => typeof c === "object" ? `<td class="${c.c || ""}">${c.v}</td>` : `<td>${c}</td>`).join("")}</tr>`;
 const num = (v, extra = "") => ({ v: rf(v), c: "r " + extra });
-const kp = items => `<div class="kp">${items.map(([l, v, c]) => `<div><span>${l}</span><b class="${c || ""}">${v}</b></div>`).join("")}</div>`;
+// A small coloured bar before a percentage, and a colour dot before a category name
+const share = (part, whole, color) => { const p = whole ? Math.round(part / whole * 100) : 0; return { v: `<span class="sbar"><i style="width:${Math.min(p, 100)}%;background:${color || "#6D4AE0"}"></i></span>${p}%`, c: "r" }; };
+const dot = (cat, type = "Expense") => `<span class="cdot" style="background:${catStyle({ type, cat }).c}"></span>`;
+const kp = items => `<div class="kp">${items.map(([l, v, c]) => `<div class="k-${c || "n"}"><span>${l}</span><b class="${c || ""}">${v}</b></div>`).join("")}</div>`;
 function cyclesBetween(a, b) { if (a > b) [a, b] = [b, a]; const out = []; for (let k = a; k <= b; k = shiftCyc(k, 1)) out.push(k); return out; }
 const inRange = (t, ks) => ks.includes(cyc(t.date));
 const dShort = iso => { const d = new Date(iso + "T00:00"); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
@@ -1737,7 +1776,7 @@ function buildReport() {
   $("rPaper").innerHTML = `
     <div class="rhead"><div><h1>${r.t}${r.account ? " · " + esc($("rAcc").value) : ""}</h1>
       <div class="rsub">${r.range ? periodText(ks) : "As of " + dShort(localISO().slice(0, 10))} · All amounts in LKR</div></div>
-      <div class="rbrand"><b>Personal Finance Tracker</b>${esc(OWNER)}</div></div>
+      <div class="rbrand"><div><b>Personal Finance Tracker</b>${esc(OWNER)}</div><span class="rlogo">${icon("wallet")}</span></div></div>
     ${body}
     <div class="rfoot"><span>Generated ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}, ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}</span><span>Pay month: ${CYCLE_START_DAY}th → ${CYCLE_START_DAY - 1}th · Private report</span></div>`;
   $("rPaper").hidden = false; $("rBar").hidden = false; $("rMsg").textContent = "";
@@ -1753,11 +1792,11 @@ function repSummary(ks) {
   let h = kp([["Income", rf(ti), "pos"], ["Expenses", rf(te), "neg"], ["Saved", rf(saved), rcls(saved)], ["Saving rate", ti ? Math.round(saved / ti * 100) + "%" : "–"]]);
   h += `<div class="note">Savings goal for ${ks.length} month${ks.length > 1 ? "s" : ""}: ${fmt(goal)} – ${fmt(SAVINGS_TARGET.max * ks.length)} · ${saved >= goal ? "reached" : fmt(goal - saved) + " short"}</div>`;
   const group = (arr, key) => { const m = {}; arr.forEach(t => { const k = key(t) || "Other"; m[k] = (m[k] || 0) + t.amount; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
-  h += `<h2>Income</h2>` + tbl(["Category", ">Amount", ">Share"], group(inc, t => t.cat).map(([c, a]) => tr([esc(c), num(a), { v: Math.round(a / (ti || 1) * 100) + "%", c: "r" }])), tr(["Total", num(ti), { v: "", c: "r" }], "tot"));
+  h += `<h2>Income</h2>` + tbl(["Category", ">Amount", ">Share"], group(inc, t => t.cat).map(([c, a]) => tr([dot(c, "Income") + esc(c), num(a), share(a, ti, "#12A36A")])), tr(["Total", num(ti), { v: "", c: "r" }], "tot"));
   const cats = group(exp, t => t.cat);
   h += `<h2>Spending by category</h2>` + tbl(["Category / sub-category", ">Amount", ">Share"], cats.flatMap(([c, a]) => {
     const subs = group(exp.filter(t => t.cat === c), t => t.sub || "Other");
-    return [tr([`<b>${esc(c)}</b>`, num(a), { v: Math.round(a / (te || 1) * 100) + "%", c: "r" }]), ...(subs.length > 1 || (subs[0] && subs[0][0] !== "Other") ? subs.map(([s2, a2]) => tr([esc(s2), num(a2), { v: "", c: "r" }], "sub")) : [])];
+    return [tr([`${dot(c)}<b>${esc(c)}</b>`, num(a), share(a, te, catStyle({ type: "Expense", cat: c }).c)]), ...(subs.length > 1 || (subs[0] && subs[0][0] !== "Other") ? subs.map(([s2, a2]) => tr([esc(s2), num(a2), { v: "", c: "r" }], "sub")) : [])];
   }), tr(["Total", num(te), { v: "", c: "r" }], "tot"));
   if (ks.length === 1) h += budgetTable(ks[0]);
   const top = [...exp].sort((a, b) => b.amount - a.amount).slice(0, 10);
@@ -1772,7 +1811,7 @@ function budgetTable(k) {
   const sp = spendByCat(k), cats = [...new Set([...budgetCats(k), ...Object.keys(sp)])];
   let tb = 0, ts = 0;
   const rows = cats.map(c => { const b = budgetFor(c, k), a = sp[c] || 0; tb += b; ts += a; const diff = b - a;
-    return tr([esc(c), b ? num(b) : { v: "–", c: "r" }, num(a), b ? { v: rf(diff), c: "r " + rcls(diff) } : { v: "no budget", c: "r" }]); });
+    return tr([dot(c) + esc(c), b ? num(b) : { v: "–", c: "r" }, num(a), b ? { v: `<span class="pill ${diff >= 0 ? "ok" : "no"}">${diff >= 0 ? rf(diff) + " left" : rf(-diff) + " over"}</span>`, c: "r" } : { v: `<span class="pill mid">no budget</span>`, c: "r" }]); });
   return `<h2>Budget vs actual · ${mShort(k)}</h2>` + tbl(["Category", ">Budget", ">Spent", ">Left / over"], rows, tr(["Total", num(tb), num(ts), { v: rf(tb - ts), c: "r " + rcls(tb - ts) }], "tot"));
 }
 
@@ -1783,13 +1822,13 @@ function repCategories(ks) {
   const cats = [...new Set(exp.map(t => t.cat))];
   const sum = (c, k) => exp.filter(t => t.cat === c && (!k || cyc(t.date) === k)).reduce((a, t) => a + t.amount, 0);
   const rows = cats.map(c => ({ c, tot: sum(c) })).sort((a, b) => b.tot - a.tot).map(({ c, tot }) =>
-    tr([esc(c), ...show.map(k => num(sum(c, k))), num(tot), num(tot / ks.length)]));
+    tr([dot(c) + esc(c), ...show.map(k => num(sum(c, k))), num(tot), num(tot / ks.length)]));
   const foot = tr(["Total", ...show.map(k => num(exp.filter(t => cyc(t.date) === k).reduce((a, t) => a + t.amount, 0))), num(exp.reduce((a, t) => a + t.amount, 0)), num(exp.reduce((a, t) => a + t.amount, 0) / ks.length)], "tot");
   let h = tbl(["Category", ...show.map(k => ">" + MON[+k.slice(5) - 1]), ">Total", ">Avg / month"], rows, foot);
   if (ks.length > show.length) h += `<div class="note">Columns show the latest ${show.length} months; Total and Average cover all ${ks.length} months.</div>`;
   h += `<h2>Sub-categories</h2>` + tbl(["Category", "Sub-category", ">Total", ">Entries"], cats.flatMap(c => {
     const m = {}; exp.filter(t => t.cat === c).forEach(t => { const s2 = t.sub || "Other"; m[s2] = m[s2] || { a: 0, n: 0 }; m[s2].a += t.amount; m[s2].n++; });
-    return Object.entries(m).sort((a, b) => b[1].a - a[1].a).map(([s2, v], i) => tr([i ? "" : `<b>${esc(c)}</b>`, esc(s2), num(v.a), { v: v.n, c: "r" }]));
+    return Object.entries(m).sort((a, b) => b[1].a - a[1].a).map(([s2, v], i) => tr([i ? "" : `${dot(c)}<b>${esc(c)}</b>`, esc(s2), num(v.a), { v: v.n, c: "r" }]));
   }));
   return h;
 }
@@ -1798,7 +1837,7 @@ function repCategories(ks) {
 function repLedger(ks) {
   const list = DATA.txns.filter(t => inRange(t, ks)).sort((a, b) => a.date.localeCompare(b.date) || a.row - b.row);
   const sign = t => t.type === "Income" || LOAN_IN.includes(t.type) ? 1 : t.type === "Transfer" ? 0 : -1;
-  const rows = list.map(t => tr([dShort(t.date), esc(t.type), esc(isLoan(t) ? t.sub : t.type === "Transfer" ? `${t.account} → ${t.to}` : catLabel(t)), esc(t.desc || ""), esc(t.account || "–"),
+  const rows = list.map(t => tr([dShort(t.date), `<span class="pill ${t.type === "Income" || LOAN_IN.includes(t.type) ? "ok" : t.type === "Expense" || LOAN_OUT.includes(t.type) ? "no" : "mid"}">${esc(t.type)}</span>`, (t.type === "Expense" || t.type === "Income" ? dot(t.cat, t.type) : "") + esc(isLoan(t) ? t.sub : t.type === "Transfer" ? `${t.account} → ${t.to}` : catLabel(t)), esc(t.desc || ""), esc(t.account || "–"),
     { v: (sign(t) > 0 ? "+" : sign(t) < 0 ? "−" : "") + fmt(t.amount), c: "r " + (sign(t) > 0 ? "pos" : sign(t) < 0 ? "neg" : "") }]));
   const ti = list.filter(t => t.type === "Income").reduce((a, t) => a + t.amount, 0), te = list.filter(t => t.type === "Expense").reduce((a, t) => a + t.amount, 0);
   return kp([["Entries", list.length], ["Income", rf(ti), "pos"], ["Expenses", rf(te), "neg"], ["Saved", rf(ti - te), rcls(ti - te)]]) +
@@ -1840,7 +1879,7 @@ function repStatement(ks) {
 function repSavings(ks) {
   let run = 0, hit = 0;
   const rows = ks.map(k => { const t = monthTotals(k); run += t.net; if (t.net >= SAVINGS_TARGET.min) hit++;
-    return tr([mShort(k), num(t.inc), num(t.exp), num(t.net, rcls(t.net)), { v: t.inc ? Math.round(t.net / t.inc * 100) + "%" : "–", c: "r" }, { v: t.net >= SAVINGS_TARGET.min ? "✓" : fmt(SAVINGS_TARGET.min - t.net) + " short", c: "r" }, num(run)]); });
+    return tr([mShort(k), num(t.inc), num(t.exp), num(t.net, rcls(t.net)), { v: t.inc ? Math.round(t.net / t.inc * 100) + "%" : "–", c: "r" }, { v: t.net >= SAVINGS_TARGET.min ? `<span class="pill ok">✓ Goal</span>` : `<span class="pill no">${fmt(SAVINGS_TARGET.min - t.net)} short</span>`, c: "r" }, num(run)]); });
   return kp([["Total saved", rf(run), rcls(run)], ["Average / month", rf(run / ks.length)], ["Goal reached", `${hit} / ${ks.length}`], ["Monthly goal", `${fmt(SAVINGS_TARGET.min / 1000)}k–${fmt(SAVINGS_TARGET.max / 1000)}k`]]) +
     `<h2>Month by month</h2>` + tbl(["Pay month", ">Income", ">Expenses", ">Saved", ">Rate", ">Goal", ">Running total"], rows);
 }
@@ -1851,7 +1890,7 @@ function repLoans() {
   const owed = book.reduce((a, x) => a + x.owedToMe, 0), owe = book.reduce((a, x) => a + x.iOwe, 0);
   const funds = (DATA.funds || []).filter(f => f.ok && f.balance !== 0);
   let h = kp([["Others owe me", rf(owed), "pos"], ["I owe", rf(owe), "neg"], ["Net", rf(owed - owe), rcls(owed - owe)], ["People", book.length]]);
-  h += `<h2>Balances</h2>` + tbl(["Person", ">Owes me", ">I owe", "Status"], book.map(x => tr([esc(x.name), x.owedToMe ? num(x.owedToMe, "pos") : { v: "", c: "r" }, x.iOwe ? num(x.iOwe, "neg") : { v: "", c: "r" }, x.owedToMe || x.iOwe ? "Open" : "Settled"])),
+  h += `<h2>Balances</h2>` + tbl(["Person", ">Owes me", ">I owe", "Status"], book.map(x => tr([esc(x.name), x.owedToMe ? num(x.owedToMe, "pos") : { v: "", c: "r" }, x.iOwe ? num(x.iOwe, "neg") : { v: "", c: "r" }, x.owedToMe ? `<span class="pill ok">Owes me</span>` : x.iOwe ? `<span class="pill no">I owe</span>` : `<span class="pill mid">Settled</span>`])),
     tr(["Total", num(owed), num(owe), ""], "tot"));
   if (funds.length) h += `<h2>Team money</h2>` + tbl(["Team", ">I hold (owe the team)", ">Team owes me"], funds.map(f => tr([esc(f.name), f.balance > 0 ? num(f.balance, "neg") : { v: "", c: "r" }, f.balance < 0 ? num(-f.balance, "pos") : { v: "", c: "r" }])));
   book.forEach(x => {
@@ -1887,7 +1926,7 @@ async function makePdf(paper, filename, accent, footText) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210, H = 297, M = 14, BOTTOM = H - 16;
   // The built-in PDF font has no "−", "✓", "→" or emoji, so swap them for plain equivalents.
-  const clean = t => String(t || "").replace(/\u2212/g, "-").replace(/\u2713/g, "Yes").replace(/\u2192/g, "->")
+  const clean = t => String(t || "").replace(/\u2212/g, "-").replace(/\u2713\s*/g, "").replace(/\u2192/g, "->")
     .replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s+/g, " ").trim();
   const GREEN = [14, 138, 87], RED = [200, 50, 58], GREY = [110, 105, 128], INK = [27, 27, 36];
   const tone = el => el && el.classList ? (el.classList.contains("pos") ? GREEN : el.classList.contains("neg") ? RED : null) : null;
